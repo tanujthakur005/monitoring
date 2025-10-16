@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring & Observability | Azure Services</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: white;
+            padding: 120px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><rect width="2" height="2" fill="rgba(255,255,255,0.1)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 25px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.9;
+            opacity: 0.95;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 16px 40px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255,107,107,0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: #2c5364;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .intro-section {
+            padding: 100px 20px;
+            background: white;
+        }
+
+        .intro-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 60px;
+            align-items: start;
+            margin-bottom: 80px;
+        }
+
+        .intro-content h2 {
+            font-size: 2.8rem;
+            margin-bottom: 30px;
+            color: #1a202c;
+            line-height: 1.2;
+        }
+
+        .intro-content p {
+            font-size: 1.15rem;
+            color: #4a5568;
+            margin-bottom: 25px;
+            line-height: 1.9;
+        }
+
+        .intro-visual {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 50px;
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        .visual-title {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .monitoring-cycle {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .cycle-item {
+            background: rgba(255,255,255,0.2);
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .cycle-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .cycle-item h4 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .cycle-item p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .difference-section {
+            background: #f7fafc;
+            padding: 80px 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            color: #1a202c;
+        }
+
+        .section-header p {
+            font-size: 1.15rem;
+            color: #4a5568;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .comparison-card {
+            background: white;
+            padding: 45px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            border-top: 5px solid;
+        }
+
+        .comparison-card.monitoring {
+            border-top-color: #3182ce;
+        }
+
+        .comparison-card.observability {
+            border-top-color: #e53e3e;
+        }
+
+        .comparison-card h3 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #1a202c;
+        }
+
+        .comparison-list {
+            list-style: none;
+        }
+
+        .comparison-list li {
+            padding: 15px 0;
+            color: #4a5568;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            line-height: 1.7;
+        }
+
+        .comparison-list li:before {
+            content: "→";
+            color: #e53e3e;
+            font-weight: bold;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .challenge-section {
+            padding: 100px 20px;
+            background: white;
+        }
+
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 35px;
+            margin-top: 50px;
+        }
+
+        .challenge-card {
+            background: #f7fafc;
+            padding: 40px;
+            border-radius: 12px;
+            border-left: 5px solid #e53e3e;
+            transition: all 0.3s ease;
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .challenge-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 25px;
+        }
+
+        .challenge-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 18px;
+            color: #1a202c;
+        }
+
+        .challenge-card p {
+            color: #4a5568;
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .solution-intro {
+            background: linear-gradient(135deg, #f7fafc 0%, #e2e8f0 100%);
+            padding: 80px 20px;
+        }
+
+        .pillars-section {
+            padding: 100px 20px;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+        }
+
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .pillar-card {
+            background: rgba(255,255,255,0.08);
+            padding: 45px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255,255,255,0.12);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .pillar-icon {
+            font-size: 4rem;
+            margin-bottom: 25px;
+        }
+
+        .pillar-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .pillar-card p {
+            opacity: 0.9;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .pillar-examples {
+            text-align: left;
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .pillar-examples h4 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #fbbf24;
+        }
+
+        .pillar-examples ul {
+            list-style: none;
+            font-size: 0.95rem;
+        }
+
+        .pillar-examples li {
+            padding: 6px 0;
+            opacity: 0.85;
+        }
+
+        .pillar-examples li:before {
+            content: "• ";
+            color: #fbbf24;
+        }
+
+        .business-value {
+            padding: 100px 20px;
+            background: white;
+        }
+
+        .value-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 35px;
+            margin-top: 50px;
+        }
+
+        .value-card {
+            background: #f7fafc;
+            padding: 40px;
+            border-radius: 12px;
+            border-left: 5px solid #e53e3e;
+        }
+
+        .value-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 25px;
+        }
+
+        .value-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 18px;
+            color: #1a202c;
+        }
+
+        .value-card p {
+            color: #4a5568;
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .stats-section {
+            padding: 100px 20px;
+            background: #f7fafc;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: #1a202c;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .stat-description {
+            font-size: 0.95rem;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .chart-section {
+            padding: 100px 20px;
+            background: white;
+        }
+
+        .chart-container {
+            margin-top: 50px;
+            background: #f7fafc;
+            padding: 50px;
+            border-radius: 15px;
+        }
+
+        .chart-title {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            color: #1a202c;
+        }
+
+        .maturity-levels {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+        }
+
+        .maturity-level {
+            text-align: center;
+        }
+
+        .level-bar {
+            height: 200px;
+            background: linear-gradient(to top, #f093fb 0%, #f5576c 100%);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-bar::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--height);
+            background: rgba(255,255,255,0.3);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .level-1 { --height: 20%; }
+        .level-2 { --height: 40%; }
+        .level-3 { --height: 60%; }
+        .level-4 { --height: 80%; }
+        .level-5 { --height: 100%; }
+
+        .level-label {
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+
+        .level-description {
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        .azure-services {
+            padding: 100px 20px;
+            background: #f7fafc;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 35px;
+            margin-top: 50px;
+        }
+
+        .service-card {
+            background: white;
+            padding: 45px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-top: 4px solid #e53e3e;
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .service-icon {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            font-size: 30px;
+        }
+
+        .service-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 18px;
+            color: #1a202c;
+        }
+
+        .service-card p {
+            color: #4a5568;
+            margin-bottom: 25px;
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .service-features {
+            list-style: none;
+        }
+
+        .service-features li {
+            padding: 12px 0;
+            color: #4a5568;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 1rem;
+        }
+
+        .service-features li:before {
+            content: "✓";
+            color: #e53e3e;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .implementation-journey {
+            padding: 100px 20px;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+        }
+
+        .journey-timeline {
+            margin-top: 60px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 35px;
+        }
+
+        .timeline-item {
+            background: rgba(255,255,255,0.08);
+            padding: 35px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            transform: translateY(-8px);
+            background: rgba(255,255,255,0.12);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .timeline-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+        }
+
+        .timeline-item h4 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .timeline-item p {
+            opacity: 0.9;
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .third-party-tools {
+            padding: 100px 20px;
+            background: white;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .tool-card {
+            background: #f7fafc;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-top: 3px solid #e53e3e;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            background: white;
+        }
+
+        .tool-logo {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .tool-card h4 {
+            margin-bottom: 15px;
+            color: #1a202c;
+            font-size: 1.4rem;
+        }
+
+        .tool-card p {
+            color: #4a5568;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .cta {
+            padding: 100px 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .cta h2 {
+            font-size: 2.8rem;
+            margin-bottom: 25px;
+        }
+
+        .cta p {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (max-width: 968px) {
+            .hero h1 { font-size: 2.2rem; }
+            .intro-grid, .comparison-container { grid-template-columns: 1fr; }
+            .pillars-grid, .challenge-grid, .value-grid { grid-template-columns: 1fr; }
+            .stats-container { grid-template-columns: repeat(2, 1fr); }
+            .maturity-levels { grid-template-columns: 1fr; }
+            .level-bar { height: 80px; width: 100%; }
+            .journey-timeline { grid-template-columns: 1fr; }
+            .services-grid, .tools-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="hero-content">
+            <div class="container">
+                <h1>Enterprise Monitoring & Observability Solutions</h1>
+                <p>Transform your operational intelligence with comprehensive monitoring and deep observability. Gain real-time insights, predict issues before they impact users, and maintain peak performance across your entire infrastructure.</p>
+                <div class="hero-buttons">
+                    <a href="#" class="btn btn-primary">🚀 Start Monitoring</a>
+                    <a href="#" class="btn btn-secondary">📞 Schedule Consultation</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="intro-section">
+        <div class="container">
+            <div class="intro-grid">
+                <div class="intro-content">
+                    <h2>Understanding Modern Monitoring</h2>
+                    <p>Monitoring is the systematic process of collecting, analyzing, and using data to track the health, performance, and availability of your IT infrastructure and applications. It provides the foundational visibility needed to understand what's happening in your systems at any given moment.</p>
+                    <p>Traditional monitoring focuses on tracking predefined metrics like CPU usage, memory consumption, disk I/O, and network traffic. It answers questions like "Is the server up?" and "Are response times within acceptable limits?" This reactive approach alerts teams when thresholds are breached or systems fail.</p>
+                    <p>Modern monitoring has evolved to include proactive capabilities—detecting anomalies, predicting failures, and providing context around system behavior. It's the first line of defense in maintaining operational excellence, ensuring your services meet SLAs, and keeping your customers satisfied.</p>
+                </div>
+                <div class="intro-visual">
+                    <div class="visual-title">Monitoring Pillars</div>
+                    <div class="monitoring-cycle">
+                        <div class="cycle-item">
+                            <div class="cycle-icon">📊</div>
+                            <h4>Collect</h4>
+                            <p>Gather metrics and telemetry data</p>
+                        </div>
+                        <div class="cycle-item">
+                            <div class="cycle-icon">🔍</div>
+                            <h4>Analyze</h4>
+                            <p>Process and correlate data</p>
+                        </div>
+                        <div class="cycle-item">
+                            <div class="cycle-icon">🚨</div>
+                            <h4>Alert</h4>
+                            <p>Notify on threshold breaches</p>
+                        </div>
+                        <div class="cycle-item">
+                            <div class="cycle-icon">📈</div>
+                            <h4>Visualize</h4>
+                            <p>Display insights and trends</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="intro-grid" style="margin-top: 80px;">
+                <div class="intro-visual">
+                    <div class="visual-title">Observability Framework</div>
+                    <div class="monitoring-cycle">
+                        <div class="cycle-item">
+                            <div class="cycle-icon">🎯</div>
+                            <h4>Context</h4>
+                            <p>Understand the "why"</p>
+                        </div>
+                        <div class="cycle-item">
+                            <div class="cycle-icon">🔗</div>
+                            <h4>Correlate</h4>
+                            <p>Connect related events</p>
+                        </div>
+                        <div class="cycle-item">
+                            <div class="cycle-icon">🧠</div>
+                            <h4>Predict</h4>
+                            <p>Anticipate issues</p>
+                        </div>
+                        <div class="cycle-item">
+                            <div class="cycle-icon">⚡</div>
+                            <h4>Remediate</h4>
+                            <p>Automate resolution</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="intro-content">
+                    <h2>The Evolution to Observability</h2>
+                    <p>Observability extends monitoring by providing the ability to understand internal system states based on external outputs. It's not just about knowing that something is wrong—it's about understanding why it's wrong, where the problem originated, and how to fix it efficiently.</p>
+                    <p>In modern distributed architectures with microservices, containers, and serverless functions, traditional monitoring falls short. Observability fills this gap by combining logs, metrics, and distributed traces to provide complete context around every transaction and user interaction.</p>
+                    <p>With observability, teams can ask questions they didn't know to ask beforehand. Instead of setting up alerts for every possible failure scenario, observability tools allow you to investigate unexpected behaviors, explore system dynamics, and discover root causes through intelligent correlation and analysis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="difference-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Monitoring vs Observability: Understanding the Distinction</h2>
+                <p>While complementary, monitoring and observability serve different purposes in your operational strategy</p>
+            </div>
+
+            <div class="comparison-container">
+                <div class="comparison-card monitoring">
+                    <h3>Traditional Monitoring</h3>
+                    <ul class="comparison-list">
+                        <li>Tracks predefined metrics and known failure scenarios</li>
+                        <li>Reactive approach—alerts when thresholds are exceeded</li>
+                        <li>Answers "What is happening?" and "Is it working?"</li>
+                        <li>Dashboard-centric with static visualizations</li>
+                        <li>Focuses on infrastructure health and availability</li>
+                        <li>Limited context for complex troubleshooting</li>
+                        <li>Requires anticipating failure modes upfront</li>
+                    </ul>
+                </div>
+
+                <div class="comparison-card observability">
+                    <h3>Modern Observability</h3>
+                    <ul class="comparison-list">
+                        <li>Enables exploration of unknown unknowns</li>
+                        <li>Proactive approach—predicts and prevents issues</li>
+                        <li>Answers "Why is this happening?" and "How do we fix it?"</li>
+                        <li>Dynamic investigation with ad-hoc queries</li>
+                        <li>Provides complete context across the stack</li>
+                        <li>Correlates logs, metrics, and traces automatically</li>
+                        <li>Discovers issues you didn't know to look for</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="challenge-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>The Enterprise Challenge: Why Traditional Approaches Fall Short</h2>
+                <p>Modern distributed systems create blind spots that cost organizations millions in lost revenue and productivity</p>
+            </div>
+
+            <div class="challenge-grid">
+                <div class="challenge-card">
+                    <div class="challenge-icon">🌐</div>
+                    <h3>Distributed Complexity</h3>
+                    <p>Microservices architecture means a single user transaction can touch 20+ services. When something breaks, pinpointing the root cause becomes a time-consuming treasure hunt across multiple systems, logs, and teams.</p>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-icon">⏱️</div>
+                    <h3>Detection Delays</h3>
+                    <p>Traditional monitoring catches issues only after customers complain. By then, revenue is lost, brand reputation damaged, and your team is in firefighting mode instead of preventing the problem in the first place.</p>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-icon">🔍</div>
+                    <h3>Limited Visibility</h3>
+                    <p>Scattered tools create data silos—logs in one system, metrics in another, traces elsewhere. Engineers waste hours correlating information manually instead of getting instant, unified insights that reveal the complete story.</p>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-icon">💸</div>
+                    <h3>Hidden Cost Drivers</h3>
+                    <p>Without granular visibility into resource consumption, you're flying blind on cloud costs. Over-provisioning wastes budget, while under-provisioning risks performance issues—and you can't optimize what you can't measure.</p>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-icon">🚫</div>
+                    <h3>Unknown Unknowns</h3>
+                    <p>You can only alert on failures you've anticipated. But modern systems fail in unexpected ways. Traditional monitoring misses edge cases, unusual patterns, and emerging issues until they become critical incidents.</p>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-icon">👥</div>
+                    <h3>Team Burnout</h3>
+                    <p>Alert fatigue from false positives, midnight war rooms for preventable outages, and endless manual investigations drain your best engineers. Poor observability doesn't just hurt systems—it hurts people.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="solution-intro">
+        <div class="container">
+            <div class="section-header">
+                <h2>The Solution: Unified Observability Through Three Essential Data Types</h2>
+                <p>Comprehensive observability requires collecting, correlating, and analyzing three critical data pillars that work together to give you complete system intelligence. Each pillar answers different questions, but together they provide the full picture needed for rapid troubleshooting, proactive optimization, and confident decision-making.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="pillars-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 style="color: white;">The Three Pillars of Observability</h2>
+                <p style="color: rgba(255,255,255,0.9)">Master these three data types to achieve complete visibility and unlock transformative business outcomes</p>
+            </div>
+
+            <div class="pillars-grid">
+                <div class="pillar-card">
+                    <div class="pillar-icon">📝</div>
+                    <h3>Logs</h3>
+                    <p>Detailed, timestamped records of discrete events that occurred within your system. Logs provide the narrative of what happened, when it happened, and contextual information about system state changes.</p>
+                    <div class="pillar-examples">
+                        <h4>Use Cases:</h4>
+                        <ul>
+                            <li>Application errors and exceptions</li>
+                            <li>Security audit trails</li>
+                            <li>User activity tracking</li>
+                            <li>Compliance reporting</li>
+                            <li>Debugging application behavior</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="pillar-card">
+                    <div class="pillar-icon">📈</div>
+                    <h3>Metrics</h3>
+                    <p>Numerical measurements captured at regular intervals, representing the health and performance of your systems over time. Metrics enable trend analysis, capacity planning, and performance optimization.</p>
+                    <div class="pillar-examples">
+                        <h4>Use Cases:</h4>
+                        <ul>
+                            <li>CPU, memory, disk utilization</li>
+                            <li>Request rates and latencies</li>
+                            <li>Error rates and status codes</li>
+                            <li>Business KPIs tracking</li>
+                            <li>Resource capacity planning</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="pillar-card">
+                    <div class="pillar-icon">🔍</div>
+                    <h3>Traces</h3>
+                    <p>End-to-end journey of requests as they flow through distributed systems. Traces connect the dots across microservices, revealing dependencies, bottlenecks, and the complete path of user transactions.</p>
+                    <div class="pillar-examples">
+                        <h4>Use Cases:</h4>
+                        <ul>
+                            <li>Distributed transaction tracking</li>
+                            <li>Service dependency mapping</li>
+                            <li>Performance bottleneck identification</li>
+                            <li>Root cause analysis across services</li>
+                            <li>API call chain visualization</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="business-value">
+        <div class="container">
+            <div class="section-header">
+                <h2>Strategic Business Value</h2>
+                <p>How monitoring and observability drive tangible business outcomes for enterprise organizations</p>
+            </div>
+
+            <div class="value-grid">
+                <div class="value-card">
+                    <div class="value-icon">💼</div>
+                    <h3>Revenue Protection</h3>
+                    <p>Prevent costly outages and service degradation that directly impact revenue. Early detection and rapid resolution minimize downtime, ensuring consistent availability for revenue-generating services and protecting customer transactions.</p>
+                </div>
+
+                <div class="value-card">
+                    <div class="value-icon">👥</div>
+                    <h3>Customer Experience Excellence</h3>
+                    <p>Monitor real user experiences, track performance from the customer's perspective, and ensure optimal application responsiveness. Proactively address issues before customers notice, maintaining satisfaction and loyalty.</p>
+                </div>
+
+                <div class="value-card">
+                    <div class="value-icon">⚡</div>
+                    <h3>Operational Efficiency</h3>
+                    <p>Reduce mean time to detection (MTTD) and resolution (MTTR) by up to 70%. Empower teams with intelligent insights, automated root cause analysis, and contextual data that eliminates time-consuming manual investigations.</p>
+                </div>
+
+                <div class="value-card">
+                    <div class="value-icon">💰</div>
+                    <h3>Cost Optimization</h3>
+                    <p>Identify underutilized resources, optimize infrastructure spending, and prevent over-provisioning. Gain visibility into cost drivers, eliminate waste, and make data-driven decisions about capacity and scaling.</p>
+                </div>
+
+                <div class="value-card">
+                    <div class="value-icon">🛡️</div>
+                    <h3>Risk Mitigation</h3>
+                    <p>Detect security threats, anomalous behavior, and compliance violations in real-time. Maintain comprehensive audit trails, ensure regulatory compliance, and respond rapidly to security incidents before they escalate.</p>
+                </div>
+
+                <div class="value-card">
+                    <div class="value-icon">🚀</div>
+                    <h3>Innovation Acceleration</h3>
+                    <p>Enable faster development cycles with confidence. Comprehensive observability allows teams to deploy frequently, experiment safely, and roll back quickly if issues arise, fostering a culture of continuous improvement.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Quantifiable Impact on Enterprise Operations</h2>
+                <p>Industry research shows the measurable benefits of mature monitoring and observability practices</p>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-number">72%</div>
+                    <div class="stat-label">Faster Resolution</div>
+                    <p class="stat-description">Average reduction in MTTR with comprehensive observability</p>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">85%</div>
+                    <div class="stat-label">Proactive Detection</div>
+                    <p class="stat-description">Issues identified before customer impact</p>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">60%</div>
+                    <div class="stat-label">Reduced Downtime</div>
+                    <p class="stat-description">Decrease in unplanned outages and incidents</p>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">45%</div>
+                    <div class="stat-label">Cost Savings</div>
+                    <p class="stat-description">Infrastructure optimization and waste elimination</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="chart-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Observability Maturity Model</h2>
+                <p>Progress through stages of monitoring and observability sophistication</p>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">From Reactive Monitoring to Predictive Intelligence</h3>
+                <div class="maturity-levels">
+                    <div class="maturity-level">
+                        <div class="level-bar level-1">
+                            <span style="position: relative; z-index: 1;">20%</span>
+                        </div>
+                        <div class="level-label">Level 1: Reactive</div>
+                        <p class="level-description">Basic monitoring, manual alerts, reactive response</p>
+                    </div>
+                    <div class="maturity-level">
+                        <div class="level-bar level-2">
+                            <span style="position: relative; z-index: 1;">40%</span>
+                        </div>
+                        <div class="level-label">Level 2: Proactive</div>
+                        <p class="level-description">Automated alerting, dashboards, SLA tracking</p>
+                    </div>
+                    <div class="maturity-level">
+                        <div class="level-bar level-3">
+                            <span style="position: relative; z-index: 1;">60%</span>
+                        </div>
+                        <div class="level-label">Level 3: Integrated</div>
+                        <p class="level-description">Correlated data, distributed tracing, root cause</p>
+                    </div>
+                    <div class="maturity-level">
+                        <div class="level-bar level-4">
+                            <span style="position: relative; z-index: 1;">80%</span>
+                        </div>
+                        <div class="level-label">Level 4: Intelligent</div>
+                        <p class="level-description">AI-driven insights, anomaly detection, predictive</p>
+                    </div>
+                    <div class="maturity-level">
+                        <div class="level-bar level-5">
+                            <span style="position: relative; z-index: 1;">100%</span>
+                        </div>
+                        <div class="level-label">Level 5: Autonomous</div>
+                        <p class="level-description">Self-healing, automated remediation, continuous optimization</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="azure-services">
+        <div class="container">
+            <div class="section-header">
+                <h2>Comprehensive Azure Monitoring & Observability Platform</h2>
+                <p>Enterprise-grade solutions built on Azure's native monitoring and observability services</p>
+            </div>
+
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">📊</div>
+                    <h3>Azure Monitor</h3>
+                    <p>Unified monitoring platform providing comprehensive visibility across Azure resources, applications, and infrastructure with intelligent alerting, auto-scaling, and deep integration with Azure ecosystem.</p>
+                    <ul class="service-features">
+                        <li>Platform and custom metrics collection</li>
+                        <li>Smart detection and dynamic thresholds</li>
+                        <li>Multi-dimensional alerting with action groups</li>
+                        <li>Autoscaling based on metrics and schedules</li>
+                        <li>Azure Workbooks for custom visualizations</li>
+                        <li>Integration with Azure Policy and RBAC</li>
+                    </ul>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-icon">🔍</div>
+                    <h3>Application Insights</h3>
+                    <p>APM solution delivering deep application performance monitoring with distributed tracing, dependency mapping, live metrics, and intelligent diagnostics for comprehensive application intelligence.</p>
+                    <ul class="service-features">
+                        <li>Distributed tracing across microservices</li>
+                        <li>Application Map with dependency visualization</li>
+                        <li>Live metrics stream with real-time data</li>
+                        <li>Automatic failure and anomaly detection</li>
+                        <li>User behavior and session analytics</li>
+                        <li>Profiler and Snapshot Debugger</li>
+                    </ul>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-icon">📝</div>
+                    <h3>Log Analytics Workspace</h3>
+                    <p>Centralized log aggregation and analysis platform using powerful Kusto Query Language (KQL) for advanced querying, correlation, and insights from massive volumes of log data.</p>
+                    <ul class="service-features">
+                        <li>Centralized log collection and retention</li>
+                        <li>Advanced KQL queries and correlation</li>
+                        <li>Cross-workspace and cross-resource queries</li>
+                        <li>Log-based alerts and automation triggers</li>
+                        <li>Data export and archival to storage</li>
+                        <li>Integration with Sentinel for security</li>
+                    </ul>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-icon">🌐</div>
+                    <h3>Network Watcher</h3>
+                    <p>Comprehensive network performance monitoring and diagnostics with packet capture, connection troubleshooting, topology visualization, and traffic analytics for Azure networking.</p>
+                    <ul class="service-features">
+                        <li>Network topology and dependency mapping</li>
+                        <li>Connection monitor and diagnostic tools</li>
+                        <li>NSG flow logs and traffic analytics</li>
+                        <li>Packet capture for deep inspection</li>
+                        <li>VPN and ExpressRoute diagnostics</li>
+                        <li>Network performance monitoring (NPM)</li>
+                    </ul>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-icon">🔐</div>
+                    <h3>Azure Defender & Sentinel</h3>
+                    <p>Integrated security monitoring with advanced threat protection, vulnerability assessment, security posture management, and SIEM capabilities for comprehensive security observability.</p>
+                    <ul class="service-features">
+                        <li>Continuous security posture assessment</li>
+                        <li>Advanced threat detection with AI/ML</li>
+                        <li>Security recommendations and remediation</li>
+                        <li>Compliance dashboards and reporting</li>
+                        <li>Threat intelligence integration</li>
+                        <li>Automated incident response playbooks</li>
+                    </ul>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-icon">💰</div>
+                    <h3>Cost Management + Billing</h3>
+                    <p>Financial observability with real-time cost tracking, budget management, forecasting, and optimization recommendations across subscriptions and resource groups.</p>
+                    <ul class="service-features">
+                        <li>Real-time cost monitoring and analysis</li>
+                        <li>Budget alerts and spending forecasts</li>
+                        <li>Cost allocation and chargeback reports</li>
+                        <li>Azure Advisor cost recommendations</li>
+                        <li>Reserved instance utilization tracking</li>
+                        <li>Custom cost views and dashboards</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="implementation-journey">
+        <div class="container">
+            <div class="section-header">
+                <h2 style="color: white;">Our Implementation Approach</h2>
+                <p style="color: rgba(255,255,255,0.9)">Structured methodology for deploying enterprise-grade monitoring and observability</p>
+            </div>
+
+            <div class="journey-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-number">1</div>
+                    <h4>Discovery & Assessment</h4>
+                    <p>Comprehensive analysis of your current monitoring landscape, identifying gaps, defining observability requirements, establishing KPIs and SLOs, and designing a roadmap aligned with business objectives.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">2</div>
+                    <h4>Architecture Design</h4>
+                    <p>Design comprehensive monitoring architecture including Log Analytics workspace topology, Application Insights configuration, data retention policies, alerting strategy, and integration with existing tools.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">3</div>
+                    <h4>Instrumentation & Data Collection</h4>
+                    <p>Implement agents, SDKs, and diagnostic settings across applications and infrastructure. Configure data collection rules, custom metrics, distributed tracing, and telemetry pipelines for complete visibility.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">4</div>
+                    <h4>Alerting & Automation</h4>
+                    <p>Configure intelligent alert rules with dynamic thresholds, action groups for notification routing, escalation policies, and automated remediation workflows using Azure Automation and Logic Apps.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">5</div>
+                    <h4>Visualization & Dashboards</h4>
+                    <p>Build role-specific dashboards using Azure Workbooks, Grafana integration, and Power BI. Create executive summaries, operational views, and real-time monitoring displays tailored to stakeholder needs.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">6</div>
+                    <h4>Training & Enablement</h4>
+                    <p>Comprehensive training on KQL queries, dashboard usage, alert response procedures, troubleshooting workflows, and best practices. Establish runbooks, documentation, and knowledge transfer for ongoing operations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="third-party-tools">
+        <div class="container">
+            <div class="section-header">
+                <h2>Extended Monitoring Ecosystem Integration</h2>
+                <p>Seamless integration with industry-leading observability platforms for hybrid and multi-tool environments</p>
+            </div>
+
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <div class="tool-logo">📊</div>
+                    <h4>Prometheus</h4>
+                    <p>Open-source monitoring system with powerful time-series database, flexible query language, and native Kubernetes integration for metrics collection</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-logo">📈</div>
+                    <h4>Grafana</h4>
+                    <p>Leading visualization platform for creating interactive, customizable dashboards across multiple data sources with rich plugin ecosystem</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-logo">🔔</div>
+                    <h4>PagerDuty</h4>
+                    <p>Incident management and on-call scheduling with intelligent alert routing, escalation policies, and collaboration features</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-logo">🚨</div>
+                    <h4>New Relic</h4>
+                    <p>Full-stack observability platform with APM, infrastructure monitoring, real user monitoring, and AI-powered insights</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-logo">🔍</div>
+                    <h4>Datadog</h4>
+                    <p>Cloud-scale monitoring and analytics for infrastructure, applications, logs, and user experience with extensive integrations</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-logo">📡</div>
+                    <h4>Splunk</h4>
+                    <p>Enterprise log management and security information event management (SIEM) with advanced analytics and machine learning</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-logo">🎯</div>
+                    <h4>Elastic Stack</h4>
+                    <p>ELK stack (Elasticsearch, Logstash, Kibana) for log aggregation, search, analysis, and real-time visualization</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-logo">⚡</div>
+                    <h4>AppDynamics</h4>
+                    <p>Business performance monitoring with application intelligence, user experience monitoring, and business transaction tracking</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="container">
+            <h2>Transform Your Operational Intelligence</h2>
+            <p>Partner with us to implement world-class monitoring and observability that drives business outcomes</p>
+            <div class="hero-buttons">
+                <a href="#" class="btn btn-primary">🚀 Start Your Journey</a>
+                <a href="#" class="btn btn-secondary">💬 Schedule Deep-Dive Discussion</a>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
